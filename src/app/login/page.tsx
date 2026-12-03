@@ -222,7 +222,6 @@ export default function LoginPage() {
                 <span className="text-[var(--muted)]">Mac Encrypted Snapshot (.flsync)</span>
                 <input
                   type="file"
-                  accept=".flsync,application/json,.json"
                   required
                   onChange={handleBootstrapFile}
                   className="w-full text-xs file:mr-2 file:py-1.5 file:px-2.5 file:rounded file:border file:border-[var(--border)] file:bg-[var(--bg)] file:text-slate-200"

@@ -226,7 +226,6 @@ export default function SyncPage() {
             <label className="block text-[var(--muted)] mb-1">Choose .flsync File</label>
             <input
               type="file"
-              accept=".flsync,application/json,.json"
               onChange={handleFileChange}
               className="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded file:border file:border-[var(--border)] file:bg-[var(--bg)] file:text-slate-200"
             />

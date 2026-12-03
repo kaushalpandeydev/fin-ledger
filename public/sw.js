@@ -1,4 +1,4 @@
-const CACHE_NAME = "finledger-pwa-v2";
+const CACHE_NAME = "finledger-pwa-v3";
 const APP_ROUTES = [
   "./",
   "./index.txt",

@@ -1,12 +1,9 @@
 node_modules/
 .next/
-out/
-.pwa-tmp-api/
 data/
 *.db
 *.db-wal
 *.db-shm
-*.flsync
 *.pem
 keyring.json
 .env

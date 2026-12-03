@@ -300,50 +300,6 @@ export default function SettingsPage() {
           Save Sharing Config
         </button>
       </form>
-
-      <div className="rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-3 text-xs">
-        <h2 className="text-sm font-semibold">iPhone PWA, SMS Auto-Popup &amp; Missed SMS Workflow</h2>
-        <p className="text-[var(--muted)]">
-          Your iPhone PWA stores everything offline inside AES-256-GCM encrypted IndexedDB and never sends
-          financial records to any server.
-        </p>
-        <div className="space-y-2 text-slate-300">
-          <div>
-            <span className="font-semibold text-white">1. Install on iPhone (Free):</span> Open your hosted
-            GitHub Pages PWA URL in Safari → Share → <em>Add to Home Screen</em>. First-time setup lets you
-            import your Mac <code>.flsync</code> file.
-          </div>
-          <div>
-            <span className="font-semibold text-white">2. Instant SMS Auto-Popup (Apple Shortcuts):</span>
-            <ol className="list-decimal list-inside mt-1 space-y-1 text-[var(--muted)]">
-              <li>
-                Open iOS <strong>Shortcuts</strong> → Automation → <strong>+</strong> →{" "}
-                <strong>Message</strong> → <em>Message Contains</em>: <code>debited</code> (add another for{" "}
-                <code>credited</code> / <code>UPI</code>), select <strong>Run After Confirmation</strong>.
-              </li>
-              <li>
-                Add action <strong>URL Encode</strong> on <em>Shortcut Input</em> (Text).
-              </li>
-              <li>
-                Add action <strong>Open URLs</strong> pointing to:{" "}
-                <code className="block mt-1 p-2 rounded bg-[var(--bg)] border border-[var(--border)] text-emerald-300 break-all">
-                  https://&lt;your-username&gt;.github.io/finledger/overview#quick=%7B%22sms%22%3A%22[URL_Encoded_Text]%22%7D
-                </code>
-              </li>
-              <li>
-                Because data stays in the <code>#quick=</code> URL fragment, iOS passes the SMS locally into the
-                PWA (after you unlock) without transmitting any transaction data to GitHub or any server.
-              </li>
-            </ol>
-          </div>
-          <div>
-            <span className="font-semibold text-white">3. Missed 4–5 SMS in a Day?</span> Select multiple bank
-            SMS texts on iPhone (or tap notifications anytime later), open FinLedger → tap{" "}
-            <strong>Paste SMS</strong> → paste all 4–5 messages at once → FinLedger parses amounts, banks,
-            dates, categories, and duplicate warnings into one batch review queue.
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

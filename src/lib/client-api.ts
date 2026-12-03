@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { localApiDownload, localApiFetch } from "./pwa/local-api";
 
 let figuresMasked = false;
 const maskListeners = new Set<() => void>();
@@ -26,9 +25,6 @@ export function usePrivacyMask(): boolean {
   return masked;
 }
 
-export const IS_PWA_MODE = process.env.NEXT_PUBLIC_APP_MODE === "pwa";
-export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
-
 export class ApiClientError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -38,24 +34,6 @@ export class ApiClientError extends Error {
 }
 
 export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
-  if (IS_PWA_MODE) {
-    try {
-      return await localApiFetch<T>(url, init);
-    } catch (err: unknown) {
-      const status = typeof (err as { status?: number })?.status === "number"
-        ? (err as { status: number }).status
-        : 400;
-      const msg = err instanceof Error ? err.message : "Request failed";
-      if ((status === 401 || status === 423) && !url.startsWith("/api/auth/")) {
-        if (typeof window !== "undefined" && !window.location.pathname.endsWith("/login")) {
-          const hash = window.location.hash || "";
-          window.location.href = `${BASE_PATH}/login${hash}`;
-        }
-      }
-      throw new ApiClientError(msg, status);
-    }
-  }
-
   const res = await fetch(url, {
     ...init,
     headers: {
@@ -76,7 +54,7 @@ export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
     }
     if (typeof window !== "undefined" && !window.location.pathname.endsWith("/login")) {
       const hash = window.location.hash || "";
-      window.location.href = `${BASE_PATH}/login${hash}`;
+      window.location.href = `/login${hash}`;
     }
     throw new ApiClientError(data?.error || "Session locked or expired", res.status);
   }
@@ -88,17 +66,6 @@ export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export async function apiDownload(url: string, body: unknown, fallbackFilename: string): Promise<void> {
-  if (IS_PWA_MODE) {
-    const { blob, filename } = await localApiDownload(url, body);
-    const objectUrl = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = objectUrl;
-    a.download = filename || fallbackFilename;
-    a.click();
-    URL.revokeObjectURL(objectUrl);
-    return;
-  }
-
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

@@ -267,27 +267,6 @@ export const createCategorySchema = z
   })
   .strict();
 
-export const syncExportSchema = z
-  .object({
-    passphrase: z.string().min(4, "Sync passphrase must be at least 4 characters").max(128),
-  })
-  .strict();
-
-export const syncPreviewSchema = z
-  .object({
-    fileContent: z.string().min(10).max(20_000_000),
-    passphrase: z.string().min(4).max(128),
-  })
-  .strict();
-
-export const syncCommitSchema = z
-  .object({
-    fileContent: z.string().min(10).max(20_000_000),
-    passphrase: z.string().min(4).max(128),
-    selectedKeys: z.array(z.string().min(3).max(120)).max(50_000),
-  })
-  .strict();
-
 export const yearMonthSchema = z
   .string()
   .regex(/^\d{4}-\d{2}$/, "Month must be YYYY-MM");

@@ -6,15 +6,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
   apiFetch,
-  BASE_PATH,
   fmtNative,
-  IS_PWA_MODE,
   setFiguresMasked,
   usePrivacyMask,
 } from "@/lib/client-api";
 import { parseQuickHashPayload, type QuickPrefillDraft } from "@/lib/core/sms-parser";
-import { consumePendingQuickHash } from "@/lib/pwa/pending-hash";
-import { bindPwaAutoLock } from "@/lib/pwa/vault-idb";
 import { QuickEntryModal, type AccountDto, type CategoryDto } from "./QuickEntryModal";
 import { SmsBatchModal } from "./SmsBatchModal";
 
@@ -25,7 +21,6 @@ const NAV_ITEMS = [
   { href: "/savings", label: "All Savings & Banks", dot: "bg-emerald-500" },
   { href: "/investments", label: "Investments", dot: "bg-indigo-400" },
   { href: "/goals", label: "Financial Goals", dot: "bg-purple-500" },
-  { href: "/sync", label: "Sync & Import", dot: "bg-cyan-400" },
   { href: "/settings", label: "Settings & Sharing", dot: "bg-slate-400" },
 ];
 
@@ -49,20 +44,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const checkQuickHashTrigger = useCallback(async (acctList: AccountDto[]) => {
     if (typeof window === "undefined") return;
     const rawHash = window.location.hash;
-    const hasUrlTrigger = rawHash.includes("quick=") || rawHash.includes("batch=");
-    const targetHash = hasUrlTrigger ? rawHash : consumePendingQuickHash();
-    if (!targetHash) return;
+    if (!rawHash.includes("quick=") && !rawHash.includes("batch=")) return;
 
-    if (hasUrlTrigger) {
-      window.history.replaceState(null, "", window.location.pathname + window.location.search);
-    }
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
 
     try {
       const [catRes, txRes] = await Promise.all([
         apiFetch<{ categories: CategoryDto[] }>("/api/categories"),
         apiFetch<{ transactions: TxLite[] }>("/api/transactions"),
       ]);
-      const parsed = parseQuickHashPayload(targetHash, acctList, catRes.categories, txRes.transactions);
+      const parsed = parseQuickHashPayload(rawHash, acctList, catRes.categories, txRes.transactions);
       setSmsDrafts(parsed);
       setSmsOpen(true);
     } catch {
@@ -93,19 +84,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (IS_PWA_MODE && userId && "serviceWorker" in navigator) {
-      navigator.serviceWorker.register(`${BASE_PATH}/sw.js`).catch(() => null);
-    }
     const onHashChange = () => {
       checkQuickHashTrigger(accounts);
     };
     window.addEventListener("hashchange", onHashChange);
-    const unbindLock = IS_PWA_MODE ? bindPwaAutoLock(() => router.replace("/login")) : () => {};
     return () => {
       window.removeEventListener("hashchange", onHashChange);
-      unbindLock();
     };
-  }, [accounts, checkQuickHashTrigger, router, userId]);
+  }, [accounts, checkQuickHashTrigger]);
 
   async function handleSignOut() {
     await apiFetch("/api/auth/signout", { method: "POST" }).catch(() => null);
@@ -125,7 +111,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <span className="font-semibold text-sm">FinLedger</span>
           <span className="hidden sm:inline text-xs text-[var(--muted)]">
-            {IS_PWA_MODE ? "Offline Phone Vault" : "Encrypted Local Vault"}
+            Encrypted Local Vault
           </span>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2">
@@ -254,12 +240,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           + SMS
         </button>
-        <Link
-          href="/sync"
-          className={`px-2 py-1 rounded ${pathname === "/sync" ? "text-white font-semibold" : "text-[var(--muted)]"}`}
-        >
-          Sync
-        </Link>
         <Link
           href="/settings"
           className={`px-2 py-1 rounded ${pathname === "/settings" ? "text-white font-semibold" : "text-[var(--muted)]"}`}

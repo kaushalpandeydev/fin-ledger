@@ -93,7 +93,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (IS_PWA_MODE && "serviceWorker" in navigator) {
+    if (IS_PWA_MODE && userId && "serviceWorker" in navigator) {
       navigator.serviceWorker.register(`${BASE_PATH}/sw.js`).catch(() => null);
     }
     const onHashChange = () => {
@@ -105,7 +105,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       window.removeEventListener("hashchange", onHashChange);
       unbindLock();
     };
-  }, [accounts, checkQuickHashTrigger, router]);
+  }, [accounts, checkQuickHashTrigger, router, userId]);
 
   async function handleSignOut() {
     await apiFetch("/api/auth/signout", { method: "POST" }).catch(() => null);

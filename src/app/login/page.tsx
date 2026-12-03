@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { apiFetch, IS_PWA_MODE } from "@/lib/client-api";
+import { apiFetch, BASE_PATH, IS_PWA_MODE } from "@/lib/client-api";
 import { localBootstrapFromSyncFile } from "@/lib/pwa/local-api";
 import { setPendingQuickHash } from "@/lib/pwa/pending-hash";
 
@@ -34,9 +34,14 @@ export default function LoginPage() {
       .then((data) => {
         if (data.authenticated) {
           router.replace("/overview");
-        } else if (data.hasSetup === false) {
-          setHasSetup(false);
-          setMode(IS_PWA_MODE ? "bootstrap" : "signup");
+        } else {
+          if (data.hasSetup === false) {
+            setHasSetup(false);
+            setMode(IS_PWA_MODE ? "bootstrap" : "signup");
+          }
+          if (IS_PWA_MODE && typeof window !== "undefined" && "serviceWorker" in navigator) {
+            navigator.serviceWorker.register(`${BASE_PATH}/sw.js`).catch(() => null);
+          }
         }
       })
       .catch(() => null);

@@ -2,7 +2,7 @@
   "name": "FinLedger Vault",
   "short_name": "FinLedger",
   "description": "Encrypted offline-first personal finance, UPI SMS quick-add, and net worth tracker",
-  "start_url": "./overview",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0b0f17",

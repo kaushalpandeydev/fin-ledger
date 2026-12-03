@@ -1,0 +1,10 @@
+node_modules
+.next
+data
+*.db
+*.db-wal
+*.db-shm
+keyring.json
+.env
+.env.local
+.git

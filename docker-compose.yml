@@ -1,0 +1,16 @@
+services:
+  finledger:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: finledger-app
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - NODE_ENV=production
+      - DATA_DIR=/app/data
+      - APP_ORIGIN=http://127.0.0.1:3000
+      - APP_TLS=false
+    restart: unless-stopped
